@@ -60,7 +60,7 @@ Open `.github/workflows/cgs-bot.yml`, click the pencil, and change:
 | `MONEY` | 20 | Dollars in your account |
 | `ACCOUNT` | Cent | `Cent` or `Standard` (Exness account type) |
 | `RISK_PCT` | 1 | % you are OK to lose on one trade |
-| `SK_NEED` | 2 | SK zones needed (1, 2 or 3) |
+| `SK_NEED` | 3 | SK zones needed (1, 2 or 3). 3 tested best: 1h 26 trades, 50% wins, +25R vs 82 trades, 35%, +28R with 2 — same profit, far smaller losing streaks |
 | `TIMEFRAMES` | 1h,15m,5m | Remove one to stop it, e.g. `1h` alone = only 1h signals |
 | `SESSION_1H` | any | `any` = any time (tested best), `ok` = London/New York open |
 | `SESSION_5M` | any | `any` = any time, `ok` = London/New York open, `best` = 18:30–22:30 IST only |

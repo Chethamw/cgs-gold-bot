@@ -13,7 +13,7 @@ Only the Python standard library is used, so nothing needs installing.
 Settings come from environment variables (set them in the GitHub workflow file):
   TELEGRAM_BOT_TOKEN  your bot token from @BotFather   (GitHub secret, required)
   TELEGRAM_CHAT_ID    optional - found automatically after you send your bot a message
-  MONEY=20  ACCOUNT=Cent  RISK_PCT=1  SK_NEED=2
+  MONEY=20  ACCOUNT=Cent  RISK_PCT=1  SK_NEED=3
 
 Commands:
   python3 cgs_bot.py          normal run (used by GitHub)
@@ -45,7 +45,7 @@ def env_float(name, default):
 MONEY = env_float("MONEY", 20)
 ACCOUNT = (os.environ.get("ACCOUNT") or "Cent").strip().capitalize()
 RISK_PCT = env_float("RISK_PCT", 1)
-SK_NEED = int(env_float("SK_NEED", 2))
+SK_NEED = int(env_float("SK_NEED", 3))  # 3 = all SK zones: tested best (fewer, cleaner trades)
 SYMBOL = os.environ.get("SYMBOL") or "GC=F"
 
 def env_on(name, default):
@@ -515,7 +515,7 @@ def save_state(st):
 
 
 # ---------------------------------------------------------------- main
-HELLO = 4  # change this to send the "bot is ON" message again
+HELLO = 5  # change this to send the "bot is ON" message again
 
 
 def main():
@@ -598,6 +598,7 @@ def main():
         send("✅ CGS gold bot is ON.\n"
              "Checking gold every 5 minutes, all day, Mon-Fri.\n"
              "NEW: 1h signals, any time - these tested best over 2.4 years.\n"
+             "NEW: a signal now needs all 3 SK zones (BC + FVG + OB). Fewer signals, about 1 in 2 won in tests.\n"
              "15m signals: 12:30-23:15 IST (London/New York).\n"
              "5m quick signals are now OFF (they did not test well). Tap '5m ON' if you still want them.\n"
              "I message you when a BUY or SELL appears, and when a trade ends.\n"

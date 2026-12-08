@@ -35,7 +35,7 @@ jobs:
           MONEY: "20"        # dollars in your account
           ACCOUNT: "Cent"    # Cent or Standard
           RISK_PCT: "1"      # % of your money you are OK to lose on one trade
-          SK_NEED: "2"       # SK zones needed (1-3)
+          SK_NEED: "3"       # SK zones needed (1-3). 3 = tested best
           TIMEFRAMES: "1h,15m,5m"  # 5m starts OFF; tap '5m ON' in Telegram to start it
           SESSION_1H: "any"        # 1h tested best at any time
           SESSION_15M: "ok"        # ok = London or New York open, best = both open, any = any time
