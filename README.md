@@ -35,6 +35,18 @@ The first normal run sends "CGS gold bot is ON". The repository is **public**, s
 Actions minutes are free and unlimited. Your bot token stays hidden in GitHub Secrets, and
 your chat id is stored scrambled (only your token can read it).
 
+## ON/OFF buttons in Telegram
+Under the chat you get three buttons (or type them, or pick them from the / menu):
+
+| Button | What it does |
+| --- | --- |
+| **5m OFF** | Stop 5m quick signals. 15m signals keep coming. |
+| **5m ON** | Start 5m quick signals again (from now, no old ones). |
+| **Status** | Shows what is ON. |
+
+The bot reads your button at its next check, so the answer comes in about 5 minutes
+(Monday to Friday only). Only your own chat can switch it.
+
 ## Your settings
 Open `.github/workflows/cgs-bot.yml`, click the pencil, and change:
 

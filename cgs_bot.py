@@ -439,6 +439,35 @@ def find_chat_id(token):
     return None
 
 
+KEYBOARD = json.dumps({"keyboard": [[{"text": "5m ON"}, {"text": "5m OFF"}], [{"text": "Status"}]],
+                       "resize_keyboard": True, "is_persistent": True})
+COMMANDS = json.dumps([{"command": "5m_on", "description": "Start 5m quick signals"},
+                       {"command": "5m_off", "description": "Stop 5m quick signals"},
+                       {"command": "status", "description": "What is ON now"}])
+
+
+def read_commands(token, chat_id, state):
+    """Return the switch words you sent the bot since the last check (oldest first)."""
+    params = {"timeout": 0, "allowed_updates": json.dumps(["message"])}
+    if "upd" in state:
+        params["offset"] = state["upd"] + 1
+    try:
+        res = tg("getUpdates", token, params).get("result", [])
+    except Exception as e:  # noqa: BLE001
+        print("could not read Telegram commands:", e)
+        return []
+    words = []
+    for upd in res:
+        state["upd"] = max(state.get("upd", 0), upd["update_id"])
+        msg = upd.get("message") or {}
+        if str((msg.get("chat") or {}).get("id")) != str(chat_id):
+            continue  # only you can switch your bot
+        w = (msg.get("text") or "").strip().lower().lstrip("/").replace("_", " ").split("@")[0]
+        if w in ("5m on", "5m off", "status", "start", "help"):
+            words.append(w)
+    return words
+
+
 def bot_name(token):
     try:
         return "@" + tg("getMe", token)["result"]["username"]
@@ -484,7 +513,7 @@ def save_state(st):
 
 
 # ---------------------------------------------------------------- main
-HELLO = 2  # change this to send the "bot is ON" message again
+HELLO = 3  # change this to send the "bot is ON" message again
 
 
 def main():
@@ -523,12 +552,43 @@ def main():
         save_state(state)
 
     def send(text):
-        tg("sendMessage", token, {"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"})
+        tg("sendMessage", token, {"chat_id": chat_id, "text": text, "disable_web_page_preview": "true",
+                                  "reply_markup": KEYBOARD})
 
     if test:
         send("✅ CGS gold bot test message. If you can read this, Telegram is set up correctly.")
         print("test message sent")
         return
+
+    if state.get("cmds") != 1:
+        try:
+            tg("setMyCommands", token, {"commands": COMMANDS})
+            state["cmds"] = 1
+        except Exception as e:  # noqa: BLE001
+            print("could not set the command menu:", e)
+
+    # ---- your ON/OFF buttons in Telegram
+    m5_allowed = "5m" in TIMEFRAMES
+    for w in read_commands(token, chat_id, state):
+        if w == "5m on":
+            if not m5_allowed:
+                send("5m quick signals are switched off in GitHub (TIMEFRAMES setting), so I cannot start them.")
+            elif state.get("m5", True):
+                send("5m quick signals are already ON.")
+            else:
+                state["m5"] = True
+                state.pop("last_t_5m", None)  # start fresh: no old signals
+                send("✅ 5m quick signals are ON. I start watching from now.")
+        elif w == "5m off":
+            state["m5"] = False
+            send("⏸ 5m quick signals are OFF. You still get 15m signals.\n"
+                 "Tap '5m ON' to start them again. Open 5m trades: watch them yourself.")
+        else:
+            m5 = "ON" if (m5_allowed and state.get("m5", True)) else "OFF"
+            send(f"CGS gold bot status\n15m signals: ON (12:30-23:15 IST)\n5m quick signals: {m5} (any time)\n"
+                 "Checked every 5 minutes, Mon-Fri. Buttons: 5m ON / 5m OFF / Status.\n"
+                 "Your button works at the next check (about 5 minutes).")
+    save_state(state)
 
     if "last_t" in state and "last_t_15m" not in state:
         state["last_t_15m"] = state.pop("last_t")  # older version kept one timeframe
@@ -537,6 +597,7 @@ def main():
              "Checking gold every 5 minutes, all day, Mon-Fri.\n"
              "15m signals: 12:30-23:15 IST (London/New York). 5m quick signals: any time.\n"
              "I message you when a BUY or SELL appears, and when a trade ends.\n"
+             "Use the buttons below: 5m ON / 5m OFF / Status (answer within about 5 minutes).\n"
              "Learning tool only. Always use the Stop.")
         state["hello"] = HELLO
         save_state(state)
@@ -545,6 +606,9 @@ def main():
     for name in TIMEFRAMES:
         prof = PROFILES[name]
         key = f"last_t_{name}"
+        if name == "5m" and not state.get("m5", True):
+            print("5m: switched OFF in Telegram")
+            continue
         try:
             bars = fetch_bars(prof)
         except RuntimeError as e:
