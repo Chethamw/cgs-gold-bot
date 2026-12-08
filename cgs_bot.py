@@ -60,12 +60,14 @@ def env_session(name, default):
 
 
 PROFILES = {
+    "1h": dict(interval="60m", sec=60 * 60, range="60d", label="1h",
+               session=env_session("SESSION_1H", "any")),
     "15m": dict(interval="15m", sec=15 * 60, range="30d", label="15m",
                 session=env_session("SESSION_15M", "ok")),
     "5m": dict(interval="5m", sec=5 * 60, range="10d", label="5m quick",
                session=env_session("SESSION_5M", "best")),
 }
-TIMEFRAMES = [x.strip() for x in (os.environ.get("TIMEFRAMES") or "15m,5m").split(",")
+TIMEFRAMES = [x.strip() for x in (os.environ.get("TIMEFRAMES") or "1h,15m,5m").split(",")
               if x.strip() in PROFILES]
 MIN_RR = 1.5
 SK_ON = True
@@ -513,7 +515,7 @@ def save_state(st):
 
 
 # ---------------------------------------------------------------- main
-HELLO = 3  # change this to send the "bot is ON" message again
+HELLO = 4  # change this to send the "bot is ON" message again
 
 
 def main():
@@ -573,7 +575,7 @@ def main():
         if w == "5m on":
             if not m5_allowed:
                 send("5m quick signals are switched off in GitHub (TIMEFRAMES setting), so I cannot start them.")
-            elif state.get("m5", True):
+            elif state.get("m5", False):
                 send("5m quick signals are already ON.")
             else:
                 state["m5"] = True
@@ -581,11 +583,11 @@ def main():
                 send("✅ 5m quick signals are ON. I start watching from now.")
         elif w == "5m off":
             state["m5"] = False
-            send("⏸ 5m quick signals are OFF. You still get 15m signals.\n"
+            send("⏸ 5m quick signals are OFF. You still get 1h and 15m signals.\n"
                  "Tap '5m ON' to start them again. Open 5m trades: watch them yourself.")
         else:
-            m5 = "ON" if (m5_allowed and state.get("m5", True)) else "OFF"
-            send(f"CGS gold bot status\n15m signals: ON (12:30-23:15 IST)\n5m quick signals: {m5} (any time)\n"
+            m5 = "ON" if (m5_allowed and state.get("m5", False)) else "OFF"
+            send(f"CGS gold bot status\n1h signals: ON (any time) - the best tested\n15m signals: ON (12:30-23:15 IST)\n5m quick signals: {m5} (any time)\n"
                  "Checked every 5 minutes, Mon-Fri. Buttons: 5m ON / 5m OFF / Status.\n"
                  "Your button works at the next check (about 5 minutes).")
     save_state(state)
@@ -595,7 +597,9 @@ def main():
     if state.get("hello") != HELLO:
         send("✅ CGS gold bot is ON.\n"
              "Checking gold every 5 minutes, all day, Mon-Fri.\n"
-             "15m signals: 12:30-23:15 IST (London/New York). 5m quick signals: any time.\n"
+             "NEW: 1h signals, any time - these tested best over 2.4 years.\n"
+             "15m signals: 12:30-23:15 IST (London/New York).\n"
+             "5m quick signals are now OFF (they did not test well). Tap '5m ON' if you still want them.\n"
              "I message you when a BUY or SELL appears, and when a trade ends.\n"
              "Use the buttons below: 5m ON / 5m OFF / Status (answer within about 5 minutes).\n"
              "Learning tool only. Always use the Stop.")
@@ -606,7 +610,7 @@ def main():
     for name in TIMEFRAMES:
         prof = PROFILES[name]
         key = f"last_t_{name}"
-        if name == "5m" and not state.get("m5", True):
+        if name == "5m" and not state.get("m5", False):
             print("5m: switched OFF in Telegram")
             continue
         try:

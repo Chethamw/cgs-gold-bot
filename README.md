@@ -28,8 +28,13 @@ After that it runs by itself, Monday to Friday (India/Sri Lanka time):
 
 | Signals | When | Checked every |
 | --- | --- | --- |
+| **1h** (best tested) | any time | 5 minutes |
 | 15m | 12:30–23:15 IST (London / New York open) | 5 minutes |
-| 5m quick | any time | 5 minutes |
+| 5m quick | starts **OFF** — tap **5m ON** to start | 5 minutes |
+
+Why: on 2.4 years of gold data the 1h signal at any time was the only one that stayed
+positive in every test (82 trades, about 1 in 3 wins, +28R). 5m signals were not reliable.
+Past results are no promise. Practise on a demo account first.
 
 The first normal run sends "CGS gold bot is ON". The repository is **public**, so GitHub
 Actions minutes are free and unlimited. Your bot token stays hidden in GitHub Secrets, and
@@ -40,7 +45,7 @@ Under the chat you get three buttons (or type them, or pick them from the / menu
 
 | Button | What it does |
 | --- | --- |
-| **5m OFF** | Stop 5m quick signals. 15m signals keep coming. |
+| **5m OFF** | Stop 5m quick signals. 1h and 15m signals keep coming. |
 | **5m ON** | Start 5m quick signals again (from now, no old ones). |
 | **Status** | Shows what is ON. |
 
@@ -56,7 +61,8 @@ Open `.github/workflows/cgs-bot.yml`, click the pencil, and change:
 | `ACCOUNT` | Cent | `Cent` or `Standard` (Exness account type) |
 | `RISK_PCT` | 1 | % you are OK to lose on one trade |
 | `SK_NEED` | 2 | SK zones needed (1, 2 or 3) |
-| `TIMEFRAMES` | 15m,5m | Write `15m` alone to stop the 5m quick signals |
+| `TIMEFRAMES` | 1h,15m,5m | Remove one to stop it, e.g. `1h` alone = only 1h signals |
+| `SESSION_1H` | any | `any` = any time (tested best), `ok` = London/New York open |
 | `SESSION_5M` | any | `any` = any time, `ok` = London/New York open, `best` = 18:30–22:30 IST only |
 
 Do not make the repository private again without cutting the schedule: a private repository
